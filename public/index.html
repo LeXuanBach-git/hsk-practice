@@ -5115,7 +5115,7 @@ function histView(){
 function header(){
   var on=S.view==='run';
   return'<header class="top"><div class="brand"><span class="seal" aria-hidden="true">汉</span><div><b>Luyện Thi HSK</b><small>Nghe · Đọc · Viết · Nói</small></div></div>'+
-  (on?'':'<div class="nav"><div class="seg" role="group" aria-label="Cấp độ"><button data-lvl="3" aria-pressed="'+(S.lvl===3)+'">HSK 3</button><button data-lvl="4" aria-pressed="'+(S.lvl===4)+'">HSK 4</button></div><div class="seg" role="group" aria-label="Chức năng"><button data-view="exam" aria-pressed="'+(S.view==='exam')+'">Thi thử</button><button data-view="vocab" aria-pressed="'+(S.view==='vocab')+'">Từ vựng</button><button data-view="hist" aria-pressed="'+(S.view==='hist')+'">Lịch sử</button><button data-view="chat" aria-pressed="'+(S.view==='chat')+'">Hội thoại AI</button></div></div>')+'</header>';
+  (on?'':'<div class="nav"><div class="seg" role="group" aria-label="Cấp độ"><button data-lvl="3" aria-pressed="'+(S.lvl===3)+'">HSK 3</button><button data-lvl="4" aria-pressed="'+(S.lvl===4)+'">HSK 4</button></div><div class="seg" role="group" aria-label="Chức năng"><button data-view="exam" aria-pressed="'+(S.view==='exam')+'">Thi thử</button><button data-view="vocab" aria-pressed="'+(S.view==='vocab')+'">Từ vựng</button><button data-view="hist" aria-pressed="'+(S.view==='hist')+'">Lịch sử</button>'+(AI_ON?'<button data-view="chat" aria-pressed="'+(S.view==='chat')+'">Hội thoại AI</button>':'')+'</div></div>')+'</header>';
 }
 function setOptions(l){var o='<option value="rand"'+(S.setChoice==='rand'||S.setChoice===undefined?' selected':'')+'>Ngẫu nhiên</option>';for(var i=0;i<META[l].length;i++)o+='<option value="'+i+'"'+(String(S.setChoice)===String(i)?' selected':'')+'>Đề '+(i+1)+'</option>';return o}
 function examHome(){
@@ -5202,7 +5202,7 @@ function vocabView(){
   return h+'</section>';
 }
 function render(){
-  var a=$('#app'),body=S.view==='run'?runView():S.view==='vocab'?vocabView():S.view==='hist'?histView():S.view==='chat'?chatView():examHome();
+  var a=$('#app'),body=S.view==='run'?runView():S.view==='vocab'?vocabView():S.view==='hist'?histView():S.view==='chat'&&AI_ON?chatView():examHome();
   a.innerHTML=header()+body;
   if(S.view==='run')updateProg();
   if(S.view==='chat')chatPaint();
@@ -5210,6 +5210,8 @@ function render(){
 
 
 /* ---------- Hội thoại AI ---------- */
+/* Đặt true để hiện lại tính năng Hội thoại AI (cần ANTHROPIC_API_KEY trên Vercel) */
+var AI_ON=false;
 var CH={stage:'setup',sc:null,msgs:[],busy:false,listening:false,interim:'',err:'',sum:null,hints:[],
   py:true,vi:false,tts:true,auto:null,dict:null,timer:null,gen:0};
 var CHS=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
