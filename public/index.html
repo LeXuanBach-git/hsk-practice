@@ -193,6 +193,17 @@ input[type=search]{font:inherit;background:var(--paper);color:var(--ink);border:
 .sumbox ul{margin:4px 0 0;padding-left:18px}
 .foot{text-align:center;color:var(--muted);font-size:13px;padding:8px 0 4px}
 .foot .zh{font-size:14px}
+.sum4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+@media (max-width:760px){.sum4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sbox{align-items:flex-start;text-align:left;font:inherit;color:inherit;width:100%}
+button.sbox{cursor:pointer}
+button.sbox:hover{background:var(--btn-hover)}
+.sbox.tot{background:var(--soft)}
+.res{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;margin-top:2px}
+.res b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:13px;line-height:1}
+.res.ok{color:var(--good)}.res.ok b{background:var(--good);color:var(--paper)}
+.res.no{color:var(--stamp)}.res.no b{background:var(--stamp);color:var(--paper)}
+.q{scroll-margin-top:96px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
@@ -4976,9 +4987,10 @@ function buildRecord(){
     var parts=META[E.lvl][E.si][k].parts.map(function(p){return{t:p.t,c:p.items.filter(isOk).length,n:p.items.length}});
     return{id:k,name:SEC[k][0],c:c,n:items.length,score:items.length?Math.round(c/items.length*100):0,parts:parts};
   });
-  var total=secs.reduce(function(a,s){return a+s.score},0);
+  var ws=secs.filter(function(s){return s.id!=='S'});if(!ws.length)ws=secs;
+  var total=ws.reduce(function(a,s){return a+s.score},0);
   var ts=Date.now();
-  return{id:'a'+ts,ts:ts,lvl:E.lvl,set:E.si,scope:E.scope,timed:E.timed,dur:Math.round((ts-E.start)/1000),secs:secs,total:total,max:secs.length*100,ans:JSON.parse(JSON.stringify(E.ans)),mark:JSON.parse(JSON.stringify(E.mark))};
+  return{id:'a'+ts,ts:ts,lvl:E.lvl,set:E.si,scope:E.scope,timed:E.timed,dur:Math.round((ts-E.start)/1000),secs:secs,total:total,max:ws.length*100,ans:JSON.parse(JSON.stringify(E.ans)),mark:JSON.parse(JSON.stringify(E.mark))};
 }
 function localHist(){try{return JSON.parse(lsGet('hsk-hist')||'[]')}catch(e){return[]}}
 function saveRecord(rec){
@@ -5060,11 +5072,31 @@ function updateProg(){
   var d=all.filter(isDone).length,p=$('#prog');if(p)p.textContent='Đã làm '+d+'/'+all.length;
   var b=$('#pbar');if(b)b.style.width=(all.length?d/all.length*100:0)+'%';
 }
+var PASS={w:180,s:60};
+function resTag(ok){return ok?'<span class="res ok"><b aria-hidden="true">✓</b> Đạt</span>':'<span class="res no"><b aria-hidden="true">✗</b> Không đạt</span>'}
 function summaryHTML(){
-  var rec=buildRecord(),cards='';
-  rec.secs.forEach(function(s){cards+='<div class="card"><span class="meta">'+s.name+'</span><span class="big">'+s.score+'<small>/100</small></span><span class="meta">'+s.c+'/'+s.n+' câu đúng</span></div>'});
-  if(rec.secs.length>1)cards+='<div class="card"><span class="meta">Tổng</span><span class="big">'+rec.total+'<small>/'+rec.max+'</small></span><span class="meta">Quy đổi từ tỷ lệ câu đúng</span></div>';
-  return cards;
+  var rec=buildRecord(),by={},r1='',r2='';
+  rec.secs.forEach(function(x){by[x.id]=x});
+  ['L','R','W'].forEach(function(k){
+    var x=by[k];if(!x)return;
+    r1+='<button class="card sbox" data-goto="'+k+'" title="Xem các câu của phần '+x.name+'"><span class="meta">'+x.name+'</span><span class="big">'+x.score+'<small>/100</small></span><span class="meta">'+x.c+'/'+x.n+' câu đúng</span>'+resTag(x.score>=PASS.w/3)+'</button>';
+  });
+  if(by.L&&by.R&&by.W){
+    var t=by.L.score+by.R.score+by.W.score;
+    r1+='<div class="card sbox tot"><span class="meta">Tổng (Nghe + Đọc + Viết)</span><span class="big">'+t+'<small>/300</small></span><span class="meta">Cần từ '+PASS.w+'/300</span>'+resTag(t>=PASS.w)+'</div>';
+  }
+  if(by.S){
+    var x=by.S;
+    r2='<button class="card sbox" data-goto="S" title="Xem các câu của phần Nói"><span class="meta">'+x.name+' (thi riêng)</span><span class="big">'+x.score+'<small>/100</small></span><span class="meta">'+x.c+'/'+x.n+' câu đúng · cần từ '+PASS.s+'/100</span>'+resTag(x.score>=PASS.s)+'</button>';
+  }
+  var h='';
+  if(r1)h+='<div class="sum4">'+r1+'</div>';
+  if(r2)h+='<div class="sum4">'+r2+'</div>';
+  return h;
+}
+function gotoSec(k){
+  var el=document.querySelector('#sec-'+k+' .q')||document.getElementById('sec-'+k);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ---------- history ---------- */
@@ -5138,9 +5170,9 @@ function runView(){
   else h+='<div class="row"><button class="btn ghost" data-leave="1">'+(E.review?'Về lịch sử':'Về trang chính')+'</button>'+(E.review?'':'<button class="btn ghost" data-retry="1">Làm lại đề này</button><button class="btn acc" data-another="1">Đề khác</button>')+'</div>';
   h+='</div>';
   if(!E.submitted)h+='<div class="prog"><i id="pbar" style="width:0"></i></div>';
-  if(E.submitted)h+='<section class="paper"><h2>Kết quả</h2><div class="sum" id="sum">'+summaryHTML()+'</div><p class="meta" id="savemsg">'+esc(E.saved)+'</p><p class="meta">Điểm /100 mỗi phần quy đổi từ tỷ lệ câu đúng, chỉ để theo dõi tiến bộ, không phải thang điểm chính thức. Câu viết và câu nói được chấm tự động và bạn có thể sửa lại bên dưới.</p></section>';
+  if(E.submitted)h+='<section class="paper"><h2>Kết quả</h2><div id="sum">'+summaryHTML()+'</div><p class="meta" id="savemsg">'+esc(E.saved)+'</p><p class="meta">Bấm vào một ô điểm để xem lại các câu của phần đó. Cách tính đạt: Nghe, Đọc, Viết mỗi phần 100 điểm, tổng 300, đạt khi từ '+PASS.w+'/300; không có điểm liệt từng kỹ năng, nên dấu ✓/✗ ở từng ô chỉ so với mức trung bình 60/100 để bạn biết phần nào còn yếu. Bài Nói thi riêng, thang 100, đạt khi từ '+PASS.s+'/100. Điểm /100 mỗi phần quy đổi từ tỷ lệ câu đúng, chỉ để theo dõi tiến bộ, không phải thang điểm chính thức. Câu viết và câu nói được chấm tự động và bạn có thể sửa lại bên dưới.</p></section>';
   E.secs.forEach(function(k){
-    h+='<section class="paper"><h2>'+SEC[k][0]+' <span class="zh">'+SEC[k][1]+'</span></h2>';
+    h+='<section class="paper" id="sec-'+k+'"><h2>'+SEC[k][0]+' <span class="zh">'+SEC[k][1]+'</span></h2>';
     META[l][E.si][k].parts.forEach(function(p){
       h+='<div class="part"><div class="pi"><b>'+esc(p.t)+'</b>'+esc(p.d)+'</div>';
       var last='';
@@ -5413,6 +5445,7 @@ document.addEventListener('click',function(e){
   else if(d.un){p=d.un.split(':');E.ans[p[0]]=(E.ans[p[0]]||[]).filter(function(i){return i!==+p[1]});refresh(p[0])}
   else if(d.mark){p=d.mark.split(':');E.mark[p[0]]=p[1]==='1';refresh(p[0]);$('#sum').innerHTML=summaryHTML();if(E.rec){var r=buildRecord();r.id=E.rec.id;r.ts=E.rec.ts;r.dur=E.rec.dur;saveRecord(r)}}
   else if(d.play){var it=ITEMS[d.play];E.plays[it.id]=(E.plays[it.id]||0)+1;speak(it.say,function(){refresh(it.id)});refresh(it.id)}
+  else if(d.goto){gotoSec(d.goto)}
   else if(d.vtab){S.vtab=d.vtab;render()}
   else if(d.vmode){S.vmode=d.vmode;S.deck=null;render()}
   else if(d.flip){S.deck.flip=!S.deck.flip;render()}
