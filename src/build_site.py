@@ -13,7 +13,7 @@ head,body=t[:i],t[i:]
 head=head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','')
 head+='\n<style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>'
 body=body.replace('<!--DATA-->','<script>\n'+data+'</script>')
-html='<!doctype html>\n<html lang="vi">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'+head+'\n</head>\n<body>\n'+body+'\n</body>\n</html>\n'
+html='<!doctype html>\n<html lang="vi">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n<link rel="icon" href="/favicon.ico" sizes="32x32">\n<link rel="apple-touch-icon" href="/apple-touch-icon.png">\n'+head+'\n</head>\n<body>\n'+body+'\n</body>\n</html>\n'
 os.makedirs(os.path.dirname(os.path.abspath(out)),exist_ok=True)
 open(out,'w',encoding='utf8').write(html)
 open(os.path.join(here,'.chk.js'),'w',encoding='utf8').write('\n'.join(re.findall(r'<script>(.*?)</script>',html,re.S)))
