@@ -451,7 +451,7 @@ function examHome(){
   });
   h+='</div><div class="row" style="margin-top:16px"><button class="btn acc" data-start="ALL">Thi cả bốn phần</button></div>';
   h+='<p class="note">Đề do mình tự soạn theo dạng bài của đề công khai, không sao chép đề thật, và chưa được người dạy tiếng Trung kiểm duyệt. Phần Nghe dùng giọng đọc của trình duyệt'+(hasTTS&&!zhVoice?' (thiết bị này chưa thấy giọng tiếng Trung)':'')+'. Phần Nói dùng chức năng nhận giọng nói của trình duyệt: lần đầu bấm “Bấm để nói”, trình duyệt sẽ hỏi quyền dùng micro. Âm thanh được trình duyệt gửi tới dịch vụ nhận giọng nói của hãng (ví dụ Google với Chrome). Nếu trình duyệt không hỗ trợ thì bạn gõ câu trả lời. Mình chấm bằng so khớp chữ, không chấm phát âm. Hiện có '+META[l].length+' đề cho '+VNUM[l]+'.</p></section>';
-  h+='<section class="paper"><h2>Kho từ vựng '+VNUM[l]+'</h2><p class="lead">Có '+vlist(l).length+' từ để ôn (gồm cả từ bạn nhập thêm).</p><div class="row" style="margin-top:12px"><button class="btn ghost" data-view="vocab">Mở phần từ vựng</button></div></section>';
+  h+='<section class="paper"><div class="row" style="justify-content:space-between;gap:12px 20px"><div style="min-width:0"><h2 style="margin-bottom:4px">Kho từ vựng '+VNUM[l]+'</h2><p class="lead" style="margin:0">Có '+vlist(l).length+' từ để ôn (gồm cả từ bạn nhập thêm).</p></div><button class="btn ghost" data-view="vocab" style="margin-left:auto">Mở phần từ vựng</button></div></section>';
   return h;
 }
 function runView(){
