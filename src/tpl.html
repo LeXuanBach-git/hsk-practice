@@ -184,6 +184,8 @@ input[type=search]{font:inherit;background:var(--paper);color:var(--ink);border:
 .scn b{font-size:15px}.scn .zh{font-size:16px;color:var(--accent)}.scn small{color:var(--muted);font-size:13px}
 .listen{background:var(--stamp)!important;border-color:var(--stamp)!important;color:#fff!important}
 .sumbox ul{margin:4px 0 0;padding-left:18px}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding:8px 0 4px}
+.foot .zh{font-size:14px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <div class="wrap" id="app"></div>
@@ -526,7 +528,7 @@ function vocabView(){
 }
 function render(){
   var a=$('#app'),body=S.view==='run'?runView():S.view==='vocab'?vocabView():S.view==='hist'?histView():S.view==='chat'&&AI_ON?chatView():examHome();
-  a.innerHTML=header()+body;
+  a.innerHTML=header()+body+'<footer class="foot">© Le Xuan Bach <span class="zh">黎春柏</span> - 2026</footer>';
   if(S.view==='run')updateProg();
   if(S.view==='chat')chatPaint();
 }
