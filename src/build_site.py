@@ -1,11 +1,13 @@
 # Dựng public/index.html (một file, chạy trên mọi hosting tĩnh) từ tpl.html và data/.
 # Chạy:  python3 build_site.py        (từ thư mục chứa file này)
-import glob,os,re
+import glob,os,re,json
 here=os.path.dirname(os.path.abspath(__file__))
 os.chdir(here)
 out=os.environ.get('OUT',os.path.join('..','public','index.html') if os.path.basename(here)=='src' else 'index.html')
 files=['data/'+f for f in ['ex3.js','ex4.js','voc3.js','voc4.js']]+sorted(glob.glob('data/s[34]_*.js'))
 data=''.join(open(f,encoding='utf8').read()+'\n' for f in files)
+sc=[{k:v for k,v in x.items() if k!='prompt'} for x in json.load(open('data/scenarios.json',encoding='utf8'))]
+data+='window.SCEN='+json.dumps(sc,ensure_ascii=False)+';\n'
 assert '</script' not in data.lower()
 t=open('tpl.html',encoding='utf8').read()
 i=t.index('</style>')+len('</style>')

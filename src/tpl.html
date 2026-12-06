@@ -153,6 +153,37 @@ input[type=search]{font:inherit;background:var(--paper);color:var(--ink);border:
 @media (min-width:1900px){
   .wrap{max-width:1360px}
 }
+/* Hội thoại AI */
+.chat{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:1000px){.chat{grid-template-columns:minmax(0,1fr) 300px}}
+.chlog{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:14px;height:min(60vh,560px);min-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:min(88%,640px);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.bub2{border-radius:10px;padding:9px 13px;border:1px solid var(--line);background:var(--paper)}
+.msg.me .bub2{background:var(--btn-on);border-color:var(--btn-on);color:var(--btn-on-ink)}
+.msg .zh{font-size:18px;line-height:1.5}
+.msg .py{margin-top:2px}
+.msg.me .py{color:var(--btn-on-ink);opacity:.8}
+.msg .tr{font-size:13.5px;color:var(--muted)}
+.fb{font-size:13px;border-left:3px solid var(--good);padding:4px 10px;color:var(--muted);background:var(--soft);border-radius:0 4px 4px 0;max-width:100%;text-align:left}
+.fb.bad{border-color:var(--stamp)}
+.fb .zh{font-size:15px;color:var(--ink)}
+.tiny{border:0;background:transparent;color:var(--accent);font-size:12.5px;padding:2px 4px;text-decoration:underline;cursor:pointer}
+.chbar{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.chbar textarea{min-height:46px;max-height:120px;resize:vertical;flex:1}
+.chside{display:flex;flex-direction:column;gap:12px}
+.chside .card{gap:6px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+.hint{display:block;width:100%;text-align:left;border:1px dashed var(--line);background:var(--btn);border-radius:6px;padding:6px 10px;margin-top:6px}
+.hint:hover{background:var(--btn-hover)}
+.dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);margin-right:4px;animation:blink 1s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.scn{text-align:left;align-items:flex-start;background:var(--btn);border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.scn:hover{background:var(--btn-hover)}
+.scn b{font-size:15px}.scn .zh{font-size:16px;color:var(--accent)}.scn small{color:var(--muted);font-size:13px}
+.listen{background:var(--stamp)!important;border-color:var(--stamp)!important;color:#fff!important}
+.sumbox ul{margin:4px 0 0;padding-left:18px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <div class="wrap" id="app"></div>
@@ -407,7 +438,7 @@ function histView(){
 function header(){
   var on=S.view==='run';
   return'<header class="top"><div class="brand"><span class="seal" aria-hidden="true">汉</span><div><b>Luyện Thi HSK</b><small>Nghe · Đọc · Viết · Nói</small></div></div>'+
-  (on?'':'<div class="nav"><div class="seg" role="group" aria-label="Cấp độ"><button data-lvl="3" aria-pressed="'+(S.lvl===3)+'">HSK 3</button><button data-lvl="4" aria-pressed="'+(S.lvl===4)+'">HSK 4</button></div><div class="seg" role="group" aria-label="Chức năng"><button data-view="exam" aria-pressed="'+(S.view==='exam')+'">Thi thử</button><button data-view="vocab" aria-pressed="'+(S.view==='vocab')+'">Từ vựng</button><button data-view="hist" aria-pressed="'+(S.view==='hist')+'">Lịch sử</button></div></div>')+'</header>';
+  (on?'':'<div class="nav"><div class="seg" role="group" aria-label="Cấp độ"><button data-lvl="3" aria-pressed="'+(S.lvl===3)+'">HSK 3</button><button data-lvl="4" aria-pressed="'+(S.lvl===4)+'">HSK 4</button></div><div class="seg" role="group" aria-label="Chức năng"><button data-view="exam" aria-pressed="'+(S.view==='exam')+'">Thi thử</button><button data-view="vocab" aria-pressed="'+(S.view==='vocab')+'">Từ vựng</button><button data-view="hist" aria-pressed="'+(S.view==='hist')+'">Lịch sử</button><button data-view="chat" aria-pressed="'+(S.view==='chat')+'">Hội thoại AI</button></div></div>')+'</header>';
 }
 function setOptions(l){var o='<option value="rand"'+(S.setChoice==='rand'||S.setChoice===undefined?' selected':'')+'>Ngẫu nhiên</option>';for(var i=0;i<META[l].length;i++)o+='<option value="'+i+'"'+(String(S.setChoice)===String(i)?' selected':'')+'>Đề '+(i+1)+'</option>';return o}
 function examHome(){
@@ -494,14 +525,193 @@ function vocabView(){
   return h+'</section>';
 }
 function render(){
-  var a=$('#app'),body=S.view==='run'?runView():S.view==='vocab'?vocabView():S.view==='hist'?histView():examHome();
+  var a=$('#app'),body=S.view==='run'?runView():S.view==='vocab'?vocabView():S.view==='hist'?histView():S.view==='chat'?chatView():examHome();
   a.innerHTML=header()+body;
   if(S.view==='run')updateProg();
+  if(S.view==='chat')chatPaint();
 }
+
+
+/* ---------- Hội thoại AI ---------- */
+var CH={stage:'setup',sc:null,msgs:[],busy:false,listening:false,interim:'',err:'',sum:null,hints:[],
+  py:true,vi:false,tts:true,auto:null,dict:null,timer:null,gen:0};
+var CHS=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+function chScn(id){return(window.SCEN||[]).filter(function(x){return x.id===id})[0]}
+function chHist(){try{return JSON.parse(lsGet('hsk-chats')||'[]')}catch(e){return[]}}
+function chatStop(){
+  CH.gen++;clearTimeout(CH.timer);
+  if(hasTTS)speechSynthesis.cancel();
+  if(CH.dict&&CH.dict.active()){try{CH.dict.stop()}catch(e){}}
+  CH.listening=false;CH.interim='';
+}
+function chatView(){
+  var l=S.lvl,h='';
+  if(CH.stage==='setup'){
+    h+='<section class="paper"><h1>Luyện hội thoại với AI · '+VNUM[l]+'</h1><p class="lead">Chọn một tình huống rồi trò chuyện bằng giọng nói hoặc gõ chữ. AI đóng vai người đối thoại, nói đúng trình độ '+VNUM[l]+', sửa lỗi cho bạn bằng tiếng Việt và nhận xét khi kết thúc.</p>';
+    h+='<div class="grid" style="margin-top:14px">';
+    (window.SCEN||[]).filter(function(x){return x.lvl.indexOf(l)>=0}).forEach(function(x){
+      h+='<button class="scn" data-ch="start" data-id="'+x.id+'"><b>'+esc(x.vi)+'</b><span class="zh">'+esc(x.zh)+'</span><small>'+esc(x.intro)+'</small></button>';
+    });
+    h+='</div>';
+    h+='<p class="note">'+(CHS?'Nói chuyện cần micro: lần đầu trình duyệt sẽ hỏi quyền, hãy bấm Cho phép. Âm thanh được gửi tới dịch vụ nhận giọng nói của trình duyệt (Chrome dùng Google). Nội dung hội thoại được gửi tới máy chủ AI để tạo câu trả lời.':'Trình duyệt này chưa hỗ trợ nhận giọng nói (hãy dùng Chrome, Edge hoặc Safari bản mới). Bạn vẫn có thể gõ chữ để trò chuyện. Nội dung hội thoại được gửi tới máy chủ AI để tạo câu trả lời.')+'</p></section>';
+    var hs=chHist().filter(function(x){return x.lvl===l}).slice(0,5);
+    if(hs.length){h+='<section class="paper"><h2>Buổi luyện gần đây</h2>';hs.forEach(function(x){var s=chScn(x.sc);h+='<div class="hrow"><div style="padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between"><span><b>'+esc(s?s.vi:x.sc)+'</b> <span class="meta">'+fdate(x.ts)+'</span></span><span class="meta">'+x.turns+' lượt nói · <b>'+x.score+'/100</b></span></div></div>'});h+='</section>'}
+    return h;
+  }
+  var sc=chScn(CH.sc);
+  if(CH.stage==='sum'){
+    var m=CH.sum;
+    h+='<section class="paper sumbox"><h1>Nhận xét buổi luyện</h1><p class="meta">'+esc(sc.vi)+' · '+esc(sc.zh)+'</p>';
+    if(!m){h+='<p class="lead">'+(CH.err?'<span class="no">'+esc(CH.err)+'</span>':'Đang chấm bài…')+'</p>';if(CH.err)h+='<div class="row" style="margin-top:10px"><button class="btn" data-ch="end">Thử lại</button><button class="btn ghost" data-ch="exit">Về danh sách</button></div>';return h+'</section>'}
+    h+='<div class="sum"><div class="card"><span class="meta">Điểm</span><span class="big">'+m.score+'<small>/100</small></span></div><div class="card" style="grid-column:span 2"><span class="meta">Tổng quan</span><span>'+esc(m.summary_vi)+'</span></div></div>';
+    if(m.strengths&&m.strengths.length)h+='<h3>Làm tốt</h3><ul>'+m.strengths.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    if(m.mistakes&&m.mistakes.length){h+='<h3 style="margin-top:14px">Câu cần sửa</h3>';m.mistakes.forEach(function(x){h+='<div class="ex"><div class="zl"><span class="lab">Bạn nói</span><div class="zh">'+esc(x.said)+'</div></div><div class="zl"><span class="lab">Nên nói</span><div class="zh">'+esc(x.better)+'</div><div class="py">'+esc(py(x.better))+'</div></div><div class="why vi">'+esc(x.why_vi)+'</div></div>'})}
+    if(m.new_words&&m.new_words.length){h+='<h3 style="margin-top:14px">Từ nên ghi nhớ</h3><div class="tbl"><table><tbody>'+m.new_words.map(function(w){return'<tr><td class="h">'+esc(w.zh)+'</td><td>'+esc(w.py||py(w.zh))+'</td><td>'+esc(w.vi)+'</td></tr>'}).join('')+'</tbody></table></div>'}
+    if(m.tips&&m.tips.length)h+='<h3 style="margin-top:14px">Lời khuyên</h3><ul>'+m.tips.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    h+='<div class="row" style="margin-top:16px"><button class="btn" data-ch="start" data-id="'+sc.id+'">Luyện lại tình huống này</button><button class="btn ghost" data-ch="exit">Chọn tình huống khác</button></div></section>';
+    return h;
+  }
+  h+='<section class="paper"><div class="row" style="justify-content:space-between;margin-bottom:10px"><div><h2 style="margin:0">'+esc(sc.vi)+' <span class="zh" style="color:var(--accent)">'+esc(sc.zh)+'</span></h2><span class="meta">'+VNUM[S.lvl]+'</span></div><div class="row"><button class="btn" data-ch="end" id="chend">Kết thúc và nhận xét</button><button class="btn ghost" data-ch="exit">Thoát</button></div></div>';
+  h+='<div class="chat"><div><div class="chlog" id="chlog" aria-live="polite"></div><div class="meta" id="chstat" style="min-height:22px;margin-top:6px"></div>';
+  h+='<div class="chbar"><textarea id="chin" rows="1" placeholder="Gõ tiếng Trung (hoặc bấm micro để nói)…" lang="zh"></textarea><button class="btn ghost" id="chmic" data-ch="mic"'+(CHS?'':' disabled title="Trình duyệt chưa hỗ trợ nhận giọng nói"')+'>Nói</button><button class="btn" data-ch="send" id="chsend">Gửi</button></div></div>';
+  h+='<aside class="chside"><div class="card"><h3>Tùy chọn</h3>'+
+    '<label class="chk"><input type="checkbox" data-chk="py"'+(CH.py?' checked':'')+'> Hiện pinyin</label>'+
+    '<label class="chk"><input type="checkbox" data-chk="vi"'+(CH.vi?' checked':'')+'> Luôn hiện nghĩa tiếng Việt</label>'+
+    '<label class="chk"><input type="checkbox" data-chk="tts"'+(CH.tts?' checked':'')+'> AI đọc thành tiếng</label>'+
+    '<label class="chk"><input type="checkbox" data-chk="auto"'+(CH.auto?' checked':'')+(CHS?'':' disabled')+'> Đàm thoại liên tục (tự nghe, tự gửi)</label></div>'+
+    '<div class="card"><h3>Gợi ý câu trả lời</h3><div id="chhints"></div></div></aside></div></section>';
+  return h;
+}
+function chatPaint(){
+  if(S.view!=='chat'||CH.stage!=='talk')return;
+  var log=$('#chlog');if(!log)return;
+  var atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<80,h='';
+  CH.msgs.forEach(function(m,i){
+    if(m.role==='assistant'){
+      h+='<div class="msg"><div class="bub2"><div class="zh">'+esc(m.zh)+'</div>'+(CH.py?'<div class="py">'+esc(py(m.zh))+'</div>':'')+'</div>';
+      if(m.vi&&(CH.vi||m.show))h+='<div class="tr">'+esc(m.vi)+'</div>';
+      h+='<div class="row" style="gap:2px">'+(m.vi&&!(CH.vi||m.show)?'<button class="tiny" data-ch="tr" data-i="'+i+'">Xem nghĩa</button>':'')+'<button class="tiny" data-say="'+esc(m.zh)+'">Nghe lại</button></div></div>';
+    }else{
+      h+='<div class="msg me"><div class="bub2"><div class="zh">'+esc(m.zh)+'</div>'+(CH.py?'<div class="py">'+esc(py(m.zh))+'</div>':'')+'</div>';
+      if(m.fb){
+        if(m.fb.ok)h+='<div class="fb"><span class="ok">✓</span> Câu của bạn tự nhiên.</div>';
+        else h+='<div class="fb bad"><span class="no">Gợi ý sửa:</span> <span class="zh">'+esc(m.fb.corrected)+'</span>'+(CH.py&&m.fb.corrected?'<div class="py">'+esc(py(m.fb.corrected))+'</div>':'')+'<div>'+esc(m.fb.note_vi)+'</div></div>';
+      }
+      h+='</div>';
+    }
+  });
+  if(CH.interim)h+='<div class="msg me"><div class="bub2" style="opacity:.6"><div class="zh">'+esc(CH.interim)+'…</div></div></div>';
+  if(CH.busy)h+='<div class="msg"><div class="bub2"><span class="dots"><span></span><span></span><span></span></span></div></div>';
+  log.innerHTML=h;
+  if(atEnd||CH.busy)log.scrollTop=log.scrollHeight;
+  var st=$('#chstat');if(st)st.textContent=CH.err||(CH.listening?'Đang nghe… hãy nói tiếng Trung.':CH.busy?'AI đang trả lời…':'');
+  var mic=$('#chmic');if(mic){mic.textContent=CH.listening?'Dừng':'Nói';mic.classList.toggle('listen',CH.listening);mic.setAttribute('aria-pressed',CH.listening)}
+  var sb=$('#chsend');if(sb)sb.disabled=CH.busy;
+  var hn=$('#chhints');if(hn)hn.innerHTML=CH.hints.length?CH.hints.map(function(x,i){return'<button class="hint" data-ch="hint" data-i="'+i+'"><span class="zh">'+esc(x)+'</span>'+(CH.py?'<div class="py">'+esc(py(x))+'</div>':'')+'</button>'}).join(''):'<span class="meta">Hiện sau lượt đầu của AI.</span>';
+}
+function chApi(mode){
+  var body={level:S.lvl,scenario:CH.sc,mode:mode,messages:CH.msgs.map(function(m){return{role:m.role,text:m.zh}})};
+  return fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){
+    return r.json().catch(function(){return{}}).then(function(j){
+      if(r.ok)return j;
+      var e=j&&j.error;
+      throw new Error(e==='not_configured'?'Chưa cấu hình khóa AI trên máy chủ (biến ANTHROPIC_API_KEY). Xem hướng dẫn trong HUONG-DAN-VERCEL.md.':e==='rate_limited'?'Bạn gửi quá nhanh. Hãy chờ vài phút rồi thử lại.':e==='daily_cap'?'Hôm nay đã hết lượt dùng AI. Hãy quay lại ngày mai.':'Chưa kết nối được máy chủ AI. Hãy thử lại sau.');
+    });
+  },function(){throw new Error('Mất kết nối mạng hoặc chưa chạy trên Vercel. Hãy thử lại.')});
+}
+function chTurn(){
+  var g=CH.gen;CH.busy=true;CH.err='';chatPaint();
+  chApi('turn').then(function(j){
+    if(g!==CH.gen)return;
+    CH.busy=false;
+    var last=CH.msgs[CH.msgs.length-1];
+    if(last&&last.role==='user'&&j.feedback)last.fb=j.feedback;
+    CH.msgs.push({role:'assistant',zh:j.reply,vi:j.reply_vi||''});
+    CH.hints=j.hints||[];chatPaint();
+    var after=function(){if(g===CH.gen&&CH.auto&&S.view==='chat'&&CH.stage==='talk')chListen()};
+    if(CH.tts&&hasTTS)speak(j.reply,after);else after();
+  }).catch(function(e){if(g!==CH.gen)return;CH.busy=false;CH.err=e.message;chatPaint()});
+}
+function chSend(text){
+  text=String(text||'').trim();if(!text||CH.busy)return;
+  clearTimeout(CH.timer);
+  if(CH.dict&&CH.dict.active()){try{CH.dict.stop()}catch(e){}}
+  if(hasTTS)speechSynthesis.cancel();
+  CH.interim='';CH.hints=[];
+  CH.msgs.push({role:'user',zh:text.slice(0,300)});
+  var ta=$('#chin');if(ta)ta.value='';
+  chTurn();
+}
+function chListen(){
+  if(!CHS||CH.listening||CH.busy)return;
+  if(hasTTS)speechSynthesis.cancel();
+  if(!CH.dict){
+    CH.dict=makeBrowserDict();if(!CH.dict)return;
+    CH.dict.onState(function(s){
+      CH.listening=s.state!=='idle';
+      if(s.state==='idle'){
+        if(s.reason==='not_granted')CH.err='Chưa được cấp quyền micro. Hãy bấm Cho phép khi trình duyệt hỏi, hoặc gõ câu trả lời.';
+        else if(s.reason==='upstream_error')CH.err='Dịch vụ nhận giọng nói gặp lỗi hoặc mất kết nối. Hãy thử lại hoặc gõ chữ.';
+        CH.interim='';
+      }
+      chatPaint();
+    });
+    CH.dict.onPartial(function(x){CH.interim=x.text||'';if(x.text)clearTimeout(CH.timer);chatPaint()});
+    CH.dict.onFinal(function(x){
+      var ta=$('#chin');if(!ta)return;
+      ta.value=(ta.value+x.text).replace(/^\s+/,'');
+      clearTimeout(CH.timer);
+      if(CH.auto)CH.timer=setTimeout(function(){chSend(ta.value)},1100);
+    });
+  }
+  CH.err='';
+  CH.dict.start().catch(function(err){
+    CH.listening=false;
+    CH.err=(err&&err.code==='not_granted')?'Chưa được cấp quyền micro. Hãy bấm Cho phép khi trình duyệt hỏi, hoặc gõ câu trả lời.':'Không bật được nhận giọng nói. Hãy gõ câu trả lời.';
+    chatPaint();
+  });
+}
+function chatAct(a,d){
+  if(a==='start'){
+    chatStop();CH.gen++;
+    CH.sc=d.id;CH.msgs=[];CH.hints=[];CH.sum=null;CH.err='';CH.stage='talk';CH.busy=false;
+    if(CH.auto===null)CH.auto=CHS;
+    render();chTurn();
+  }else if(a==='send'){var ta=$('#chin');chSend(ta&&ta.value)}
+  else if(a==='mic'){
+    if(CH.listening){clearTimeout(CH.timer);try{CH.dict.stop()}catch(e){}}
+    else chListen();
+  }else if(a==='hint'){var t=CH.hints[+d.i];if(t){var ti=$('#chin');if(ti){ti.value=t;ti.focus()}speak(t)}}
+  else if(a==='tr'){var m=CH.msgs[+d.i];if(m){m.show=true;chatPaint()}}
+  else if(a==='exit'){chatStop();CH.stage='setup';render()}
+  else if(a==='end'){
+    chatStop();
+    var turns=CH.msgs.filter(function(m){return m.role==='user'}).length;
+    if(!turns){CH.stage='setup';render();return}
+    CH.stage='sum';CH.sum=null;CH.err='';render();
+    var g=CH.gen;
+    chApi('summary').then(function(j){
+      if(g!==CH.gen)return;CH.sum=j;
+      var hs=chHist();hs.unshift({ts:Date.now(),lvl:S.lvl,sc:CH.sc,turns:turns,score:j.score});lsSet('hsk-chats',JSON.stringify(hs.slice(0,30)));
+      render();
+    }).catch(function(e){if(g!==CH.gen)return;CH.err=e.message;render()});
+  }
+}
+document.addEventListener('change',function(e){
+  var k=e.target&&e.target.dataset&&e.target.dataset.chk;if(!k)return;
+  CH[k]=e.target.checked;
+  if(k==='tts'&&!CH.tts&&hasTTS)speechSynthesis.cancel();
+  if(k==='auto'&&!CH.auto){clearTimeout(CH.timer)}
+  chatPaint();
+});
+document.addEventListener('keydown',function(e){
+  if(e.target&&e.target.id==='chin'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();chSend(e.target.value)}
+});
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset,p;
+  if(d.ch){chatAct(d.ch,d);return}
   if(d.mic){
     var id=d.mic;
     if(DICT&&DSTATE!=='idle'&&E.mic===id){DICT.stop().catch(function(){});return}
@@ -510,8 +720,8 @@ document.addEventListener('click',function(e){
     DICT.start({language:'zh'}).catch(function(err){var m=$('#dmsg-'+id);if(m)m.textContent=(err&&err.code==='not_granted')?'Chưa được cấp quyền micro. Hãy bấm Cho phép khi trình duyệt hỏi, hoặc gõ câu trả lời.':'Không bật được nhận giọng nói. Hãy gõ câu trả lời.'});
     return;
   }
-  if(d.lvl){S.lvl=+d.lvl;S.deck=null;S.quiz=null;S.more=100;render()}
-  else if(d.view){S.view=d.view;if(d.view==='hist')S.hist=null;render()}
+  if(d.lvl){if(S.view==='chat'){chatStop();CH.stage='setup'}S.lvl=+d.lvl;S.deck=null;S.quiz=null;S.more=100;render()}
+  else if(d.view){if(S.view==='chat'&&d.view!=='chat')chatStop();S.view=d.view;if(d.view==='hist')S.hist=null;render()}
   else if(d.start){var c=$('#timed');startExam(d.start,c?c.checked:true)}
   else if(d.submit)submit();
   else if(d.leave)leave();

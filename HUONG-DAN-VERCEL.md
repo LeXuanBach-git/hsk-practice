@@ -79,6 +79,19 @@ node src/validate.js src/data/s3_12.js 3
 ```
 rồi dựng lại. Trang tự đưa đề mới vào vòng xoay ngẫu nhiên.
 
+## 5b. Bật tính năng "Hội thoại AI"
+Tính năng này gọi AI (Claude) qua hàm máy chủ `api/chat.js`. Khóa API được giữ ở Vercel, không lộ ra trình duyệt. **Không có khóa thì các phần khác vẫn chạy bình thường**, riêng Hội thoại AI sẽ báo "Chưa cấu hình khóa AI".
+1. Vào console.anthropic.com, đăng nhập, mở **API Keys**, bấm **Create Key** và sao chép khóa (bắt đầu bằng `sk-ant-`). Nạp một ít tiền trong mục **Billing** (tính phí theo lượng dùng, tách biệt với gói Claude trên claude.ai).
+2. Trong Vercel, mở dự án, vào **Settings**, rồi **Environment Variables**. Thêm biến:
+   - Key: `ANTHROPIC_API_KEY`, Value: khóa vừa tạo, Environments: Production (và Preview nếu cần).
+3. Vào **Deployments**, mở bản mới nhất, bấm **Redeploy** để biến mới có hiệu lực.
+4. Biến tùy chọn:
+   - `HSK_AI_MODEL`: mặc định `claude-haiku-5-5` (nhanh, rẻ). Đổi sang `claude-sonnet-5-5` nếu muốn AI thông minh hơn nhưng chậm và tốn hơn.
+   - `HSK_AI_DAILY_CAP`: số lượt gọi AI tối đa mỗi ngày (mặc định 400) để tránh hết tiền khi có nhiều người dùng.
+   - `HSK_ALLOWED_ORIGINS`: ví dụ `https://tenmien.vn,https://www.tenmien.vn`, chỉ cho phép các trang này gọi AI.
+5. Mẹo kiểm soát chi phí: đặt giới hạn chi tiêu hàng tháng trong console.anthropic.com. Mỗi người dùng bị giới hạn khoảng 40 lượt mỗi 10 phút. Giới hạn này tính theo từng máy chủ nên chỉ mang tính tương đối.
+6. Quyền riêng tư: nội dung hội thoại (chữ) được gửi tới máy chủ của bạn và Anthropic để tạo câu trả lời; trang không lưu hội thoại. Lịch sử điểm chỉ lưu trong trình duyệt của người dùng.
+
 ## 6. Cần biết
 - Lịch sử làm bài và tiến độ từ vựng lưu trong trình duyệt của từng người, theo từng tên miền. Đổi tên miền sẽ làm mất lịch sử cũ, nên chọn tên miền chính thức trước khi mời nhiều người dùng.
 - Trang cần có mạng để tải font (Google Fonts) và thư viện pinyin (cdn.jsdelivr.net).
