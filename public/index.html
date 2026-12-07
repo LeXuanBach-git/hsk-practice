@@ -204,6 +204,7 @@ button.sbox:hover{background:var(--btn-hover)}
 .res.ok{color:var(--good)}.res.ok b{background:var(--good);color:var(--paper)}
 .res.no{color:var(--stamp)}.res.no b{background:var(--stamp);color:var(--paper)}
 .q{scroll-margin-top:96px}
+#fltwrap{scroll-margin-top:96px;align-items:center}
 .play.ico{display:inline-grid;place-items:center;padding:6px 10px}
 .play.ico[aria-pressed=true]{background:var(--btn-on);border-color:var(--btn-on);color:var(--btn-on-ink)}
 .txbox{margin:8px 0 12px;padding:8px 12px;border:1px dashed var(--line);border-radius:6px;background:var(--soft)}
@@ -5103,6 +5104,14 @@ function summaryHTML(){
   if(r2)h+='<div class="sum4">'+r2+'</div>';
   return h;
 }
+function allItems(){var a=[];E.secs.forEach(function(k){a=a.concat(secItems(E.lvl,k,E.si))});return a}
+function fltCount(){var ok=0,all=allItems();all.forEach(function(it){if(isOk(it))ok++});return{all:all.length,ok:ok,no:all.length-ok}}
+function fltShow(it){var f=E.flt||'all';return f==='all'||(f==='ok')===isOk(it)}
+function filterBar(){
+  var c=fltCount(),f=E.flt||'all';
+  function b(k,t,n){return'<button data-flt="'+k+'" aria-pressed="'+(f===k)+'">'+t+' ('+n+')</button>'}
+  return'<span class="meta">Hiển thị:</span><div class="seg">'+b('all','Tất cả',c.all)+b('ok','Chỉ câu đúng',c.ok)+b('no','Chỉ câu sai',c.no)+'</div>';
+}
 function gotoSec(k){
   var el=document.querySelector('#sec-'+k+' .q')||document.getElementById('sec-'+k);
   if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
@@ -5179,18 +5188,22 @@ function runView(){
   else h+='<div class="row"><button class="btn ghost" data-leave="1">'+(E.review?'Về lịch sử':'Về trang chính')+'</button>'+(E.review?'':'<button class="btn ghost" data-retry="1">Làm lại đề này</button><button class="btn acc" data-another="1">Đề khác</button>')+'</div>';
   h+='</div>';
   if(!E.submitted)h+='<div class="prog"><i id="pbar" style="width:0"></i></div>';
-  if(E.submitted)h+='<section class="paper"><h2>Kết quả</h2><div id="sum">'+summaryHTML()+'</div><p class="meta" id="savemsg">'+esc(E.saved)+'</p><p class="meta">Bấm vào một ô điểm để xem lại các câu của phần đó. Cách tính đạt: Nghe, Đọc, Viết mỗi phần 100 điểm, tổng 300, đạt khi từ '+PASS.w+'/300; không có điểm liệt từng kỹ năng, nên dấu ✓/✗ ở từng ô chỉ so với mức trung bình 60/100 để bạn biết phần nào còn yếu. Bài Nói thi riêng, thang 100, đạt khi từ '+PASS.s+'/100. Điểm /100 mỗi phần quy đổi từ tỷ lệ câu đúng, chỉ để theo dõi tiến bộ, không phải thang điểm chính thức. Câu viết và câu nói được chấm tự động và bạn có thể sửa lại bên dưới.</p></section>';
+  if(E.submitted)h+='<section class="paper"><h2>Kết quả</h2><div id="sum">'+summaryHTML()+'</div><div class="row" id="fltwrap" style="margin:4px 0 10px;gap:10px">'+filterBar()+'</div><p class="meta" id="savemsg">'+esc(E.saved)+'</p><p class="meta">Bấm vào một ô điểm để xem lại các câu của phần đó. Cách tính đạt: Nghe, Đọc, Viết mỗi phần 100 điểm, tổng 300, đạt khi từ '+PASS.w+'/300; không có điểm liệt từng kỹ năng, nên dấu ✓/✗ ở từng ô chỉ so với mức trung bình 60/100 để bạn biết phần nào còn yếu. Bài Nói thi riêng, thang 100, đạt khi từ '+PASS.s+'/100. Điểm /100 mỗi phần quy đổi từ tỷ lệ câu đúng, chỉ để theo dõi tiến bộ, không phải thang điểm chính thức. Câu viết và câu nói được chấm tự động và bạn có thể sửa lại bên dưới.</p></section>';
   E.secs.forEach(function(k){
     h+='<section class="paper" id="sec-'+k+'"><h2>'+SEC[k][0]+' <span class="zh">'+SEC[k][1]+'</span></h2>';
+    var shown=0;
     META[l][E.si][k].parts.forEach(function(p){
+      var its=E.submitted?p.items.filter(fltShow):p.items;
+      if(!its.length)return;shown+=its.length;
       h+='<div class="part"><div class="pi"><b>'+esc(p.t)+'</b>'+esc(p.d)+'</div>';
       var last='';
-      p.items.forEach(function(it){
+      its.forEach(function(it){
         if(it.ctx&&it.ctx!==last){h+='<div class="passage">'+esc(it.ctx).replace(/\n/g,'<br>')+(E.submitted?'<div class="py">'+esc(py(it.ctx))+'</div>':'')+'</div>';last=it.ctx}
         h+='<div class="q" id="it-'+it.id+'">'+itemHTML(it)+'</div>';
       });
       h+='</div>';
     });
+    if(!shown)h+='<p class="meta">Không có câu nào ở mục này theo bộ lọc đang chọn.</p>';
     h+='</section>';
   });
   if(!E.submitted)h+='<div class="row"><button class="btn" data-submit="1">Nộp bài</button></div>';
@@ -5452,8 +5465,9 @@ document.addEventListener('click',function(e){
   else if(d.opt){p=d.opt.split(':');E.ans[p[0]]=+p[1];refresh(p[0])}
   else if(d.tok){p=d.tok.split(':');(E.ans[p[0]]=E.ans[p[0]]||[]).push(+p[1]);refresh(p[0])}
   else if(d.un){p=d.un.split(':');E.ans[p[0]]=(E.ans[p[0]]||[]).filter(function(i){return i!==+p[1]});refresh(p[0])}
-  else if(d.mark){p=d.mark.split(':');E.mark[p[0]]=p[1]==='1';refresh(p[0]);$('#sum').innerHTML=summaryHTML();if(E.rec){var r=buildRecord();r.id=E.rec.id;r.ts=E.rec.ts;r.dur=E.rec.dur;saveRecord(r)}}
+  else if(d.mark){p=d.mark.split(':');E.mark[p[0]]=p[1]==='1';refresh(p[0]);$('#sum').innerHTML=summaryHTML();var fw2=$('#fltwrap');if(fw2)fw2.innerHTML=filterBar();if(E.rec){var r=buildRecord();r.id=E.rec.id;r.ts=E.rec.ts;r.dur=E.rec.dur;saveRecord(r)}}
   else if(d.play){var it=ITEMS[d.play];E.plays[it.id]=(E.plays[it.id]||0)+1;speak(it.say,function(){refresh(it.id)});refresh(it.id)}
+  else if(d.flt){E.flt=d.flt;render();var fw=document.getElementById('fltwrap');if(fw)fw.scrollIntoView({block:'start'})}
   else if(d.goto){gotoSec(d.goto)}
   else if(d.tx){E.tx=E.tx||{};E.tx[d.tx]=!E.tx[d.tx];refresh(d.tx)}
   else if(d.vtab){S.vtab=d.vtab;render()}
