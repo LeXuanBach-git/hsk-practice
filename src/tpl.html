@@ -213,7 +213,7 @@ button.sbox:hover{background:var(--btn-hover)}
 .totop:hover{background:var(--btn-on-hover)}
 .totop[hidden]{display:none}
 .hmark{margin-left:8px}
-.grp>.passage{position:sticky;top:calc(var(--barh,72px) - 1px);z-index:10;max-height:40vh;overflow-y:auto;box-shadow:0 3px 8px rgba(0,0,0,.10);border:1px solid var(--line)}
+.grp>.passage{position:sticky;top:calc(var(--barh,72px) + 10px);z-index:10;max-height:calc(40vh - 10px);overflow-y:auto;box-shadow:0 -10px 0 0 var(--paper),0 3px 8px rgba(0,0,0,.10);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <div class="wrap" id="app"></div>
