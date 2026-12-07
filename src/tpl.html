@@ -213,6 +213,7 @@ button.sbox:hover{background:var(--btn-hover)}
 .totop:hover{background:var(--btn-on-hover)}
 .totop[hidden]{display:none}
 .hmark{margin-left:8px}
+.grp>.passage{position:sticky;top:calc(var(--barh,72px) - 1px);z-index:10;max-height:40vh;overflow-y:auto;box-shadow:0 3px 8px rgba(0,0,0,.10);border:1px solid var(--line)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <div class="wrap" id="app"></div>
@@ -540,11 +541,14 @@ function runView(){
       var its=E.submitted?p.items.filter(fltShow):p.items;
       if(!its.length)return;shown+=its.length;
       h+='<div class="part"><div class="pi"><b>'+esc(p.t)+'</b>'+esc(p.d)+'</div>';
-      var last='';
+      var last='',inG=false;
       its.forEach(function(it){
-        if(it.ctx&&it.ctx!==last){h+='<div class="passage">'+esc(it.ctx).replace(/\n/g,'<br>')+(E.submitted?'<div class="py">'+esc(py(it.ctx))+'</div>':'')+'</div>';last=it.ctx}
+        if(it.ctx){
+          if(it.ctx!==last){if(inG)h+='</div>';h+='<div class="grp"><div class="passage">'+esc(it.ctx).replace(/\n/g,'<br>')+(E.submitted?'<div class="py">'+esc(py(it.ctx))+'</div>':'')+'</div>';inG=true;last=it.ctx}
+        }else if(inG){h+='</div>';inG=false;last=''}
         h+='<div class="q" id="it-'+it.id+'">'+itemHTML(it)+'</div>';
       });
+      if(inG)h+='</div>';
       h+='</div>';
     });
     if(!shown)h+='<p class="meta">Không có câu nào ở mục này theo bộ lọc đang chọn.</p>';
@@ -601,10 +605,13 @@ function vocabView(){
   }
   return h+'</section>';
 }
+function setBarH(){var b=document.querySelector('.bar');document.documentElement.style.setProperty('--barh',(b?b.offsetHeight:72)+'px')}
+window.addEventListener('resize',function(){setBarH()});
 function render(){
   var a=$('#app'),body=S.view==='run'?runView():S.view==='vocab'?vocabView():S.view==='hist'?histView():S.view==='chat'&&AI_ON?chatView():examHome();
   a.innerHTML=header()+body+'<footer class="foot">© Le Xuan Bach <span class="zh">黎春柏</span> - 2026</footer>';
   if(S.view==='run')updateProg();
+  setBarH();
   if(S.view==='chat')chatPaint();
 }
 
