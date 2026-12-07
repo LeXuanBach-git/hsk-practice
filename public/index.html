@@ -205,9 +205,8 @@ button.sbox:hover{background:var(--btn-hover)}
 .res.no{color:var(--stamp)}.res.no b{background:var(--stamp);color:var(--paper)}
 .q{scroll-margin-top:96px}
 #sum{scroll-margin-top:96px}
-.seg.sm{border-radius:6px}
-.seg.sm button{padding:3px 10px;font-size:12.5px;font-weight:500}
-.seg.sm button span{opacity:.7}
+.flt{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.flt select{font:inherit;font-size:13px;color:var(--ink);padding:4px 8px;background-color:var(--paper)}
 #fltwrap{margin-left:auto}
 .play.ico{display:inline-grid;place-items:center;padding:6px 10px}
 .play.ico[aria-pressed=true]{background:var(--btn-on);border-color:var(--btn-on);color:var(--btn-on-ink)}
@@ -5113,8 +5112,8 @@ function fltCount(){var ok=0,all=allItems();all.forEach(function(it){if(isOk(it)
 function fltShow(it){var f=E.flt||'all';return f==='all'||(f==='ok')===isOk(it)}
 function filterBar(){
   var c=fltCount(),f=E.flt||'all';
-  function b(k,t,n){return'<button data-flt="'+k+'" aria-pressed="'+(f===k)+'">'+t+' <span>'+n+'</span></button>'}
-  return'<div class="seg sm" role="group" aria-label="Lọc câu">'+b('all','Tất cả',c.all)+b('ok','Câu đúng',c.ok)+b('no','Câu sai',c.no)+'</div>';
+  function o(k,t,n){return'<option value="'+k+'"'+(f===k?' selected':'')+'>'+t+' ('+n+')</option>'}
+  return'<label class="flt">Hiển thị <select id="fltsel" aria-label="Lọc câu hỏi">'+o('all','Tất cả',c.all)+o('ok','Câu đúng',c.ok)+o('no','Câu sai',c.no)+'</select></label>';
 }
 function gotoSec(k){
   var el=document.querySelector('#sec-'+k+' .q')||document.getElementById('sec-'+k);
@@ -5471,7 +5470,6 @@ document.addEventListener('click',function(e){
   else if(d.un){p=d.un.split(':');E.ans[p[0]]=(E.ans[p[0]]||[]).filter(function(i){return i!==+p[1]});refresh(p[0])}
   else if(d.mark){p=d.mark.split(':');E.mark[p[0]]=p[1]==='1';refresh(p[0]);$('#sum').innerHTML=summaryHTML();var fw2=$('#fltwrap');if(fw2)fw2.innerHTML=filterBar();if(E.rec){var r=buildRecord();r.id=E.rec.id;r.ts=E.rec.ts;r.dur=E.rec.dur;saveRecord(r)}}
   else if(d.play){var it=ITEMS[d.play];E.plays[it.id]=(E.plays[it.id]||0)+1;speak(it.say,function(){refresh(it.id)});refresh(it.id)}
-  else if(d.flt){E.flt=d.flt;render();var fw=document.getElementById('sum');if(fw)fw.scrollIntoView({block:'start'})}
   else if(d.goto){gotoSec(d.goto)}
   else if(d.tx){E.tx=E.tx||{};E.tx[d.tx]=!E.tx[d.tx];refresh(d.tx)}
   else if(d.vtab){S.vtab=d.vtab;render()}
@@ -5497,6 +5495,7 @@ function doImport(add){
 }
 document.addEventListener('change',function(e){
   if(e.target.id==='setsel'){S.setChoice=e.target.value;return}
+  if(e.target.id==='fltsel'&&E){E.flt=e.target.value;render();var fw=document.getElementById('sum');if(fw)fw.scrollIntoView({block:'start'});var ss=document.getElementById('fltsel');if(ss)ss.focus({preventScroll:true});return}
   if(e.target.id==='impf'&&e.target.files[0]){var fr=new FileReader();fr.onload=function(){doImport(parseV(fr.result))};fr.readAsText(e.target.files[0])}
 });
 document.addEventListener('input',function(e){
