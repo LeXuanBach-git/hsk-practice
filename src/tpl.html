@@ -197,6 +197,8 @@ button.sbox:hover{background:var(--btn-hover)}
 .res.ok{color:var(--good)}.res.ok b{background:var(--good);color:var(--paper)}
 .res.no{color:var(--stamp)}.res.no b{background:var(--stamp);color:var(--paper)}
 .q{scroll-margin-top:96px}
+.play.ico{display:inline-grid;place-items:center;padding:6px 10px}
+.play.ico[aria-pressed=true]{background:var(--btn-on);border-color:var(--btn-on);color:var(--btn-on-ink)}
 .txbox{margin:8px 0 12px;padding:8px 12px;border:1px dashed var(--line);border-radius:6px;background:var(--soft)}
 .txbox .zl{margin:2px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -301,7 +303,7 @@ function startExam(scope,timed,si){
   if(si===undefined)si=pickSet(l,S.setChoice);
   noteSet(l,si);
   var total=secs.reduce(function(a,k){return a+MIN[l][k]*60},0);
-  E={lvl:l,si:si,scope:scope,secs:secs,timed:timed,ans:{},plays:{},mark:{},submitted:false,start:Date.now(),end:Date.now()+total*1000,saved:''};
+  E={lvl:l,si:si,scope:scope,secs:secs,timed:timed,ans:{},plays:{},tx:{},mark:{},submitted:false,start:Date.now(),end:Date.now()+total*1000,saved:''};
   clearInterval(timerId);
   if(timed){timerId=setInterval(function(){var left=Math.max(0,Math.round((E.end-Date.now())/1000));var t=$('#timer');if(t)t.textContent=fmt(left);if(left<=0)submit()},1000)}
   S.view='run';render();window.scrollTo(0,0);
@@ -351,10 +353,10 @@ function exBlock(it){
 }
 function itemHTML(it){
   var rev=E.submitted,a=E.ans[it.id],h='<div class="qh"><span class="num">'+it.n+'</span>';
-  if(it.say&&(it.t==='mc'||it.kind==='repeat'||it.kind==='answer'))h+=playBtn(it);
+  if(hasTx(it)){h+=playBtn(it);if(!rev)h+=txBtn(it)}
   if(rev){var ok=isOk(it);h+='<span class="'+(ok?'ok':'no')+'">'+(ok?'Đúng':'Chưa đúng')+'</span>'}
   h+='</div>';
-  if(!rev&&SHOWTX&&it.say&&(it.t==='mc'||it.kind==='repeat'||it.kind==='answer'))h+=txBox(it);
+  if(!rev&&hasTx(it)&&E.tx&&E.tx[it.id])h+=txBox(it);
   if(it.t==='mc'){
     if(it.q)h+='<p class="stem">'+esc(it.q)+'</p>'+(rev&&it.q?'<div class="py" style="margin:-6px 0 10px">'+esc(py(it.q))+'</div>':'');
     h+='<div class="opts'+(it.tf?' two':'')+'">';
@@ -399,8 +401,9 @@ function updateProg(){
   var b=$('#pbar');if(b)b.style.width=(all.length?d/all.length*100:0)+'%';
 }
 var PASS={w:180,s:60};
-var SHOWTX=lsGet('hsk-showtx')==='1';
-function txCheck(){return'<label class="opt-line" title="Hiện chữ Hán và pinyin của đoạn nghe/câu hỏi ngay khi làm bài"><input type="checkbox" data-showtx="1"'+(SHOWTX?' checked':'')+'> Hiển thị văn bản nghe</label>'}
+var ICO_EAR='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/><path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></svg>',ICO_EYE='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function txBtn(it){var on=!!(E.tx&&E.tx[it.id]);return'<button class="play ico" data-tx="'+it.id+'" aria-pressed="'+on+'" title="'+(on?'Đang hiện văn bản. Bấm để ẩn':'Chỉ nghe. Bấm để hiện văn bản')+'" aria-label="'+(on?'Ẩn văn bản nghe':'Hiện văn bản nghe')+'">'+(on?ICO_EYE:ICO_EAR)+'</button>'}
+function hasTx(it){return!!(it.say&&(it.t==='mc'||it.kind==='repeat'||it.kind==='answer'))}
 function txBox(it){return'<div class="txbox"><span class="lab">Văn bản nghe</span>'+zblock(it.say)+'</div>'}
 function resTag(ok){return ok?'<span class="res ok"><b aria-hidden="true">✓</b> Đạt</span>':'<span class="res no"><b aria-hidden="true">✗</b> Không đạt</span>'}
 function summaryHTML(){
@@ -482,7 +485,7 @@ function header(){
 }
 function setOptions(l){var o='<option value="rand"'+(S.setChoice==='rand'||S.setChoice===undefined?' selected':'')+'>Ngẫu nhiên</option>';for(var i=0;i<META[l].length;i++)o+='<option value="'+i+'"'+(String(S.setChoice)===String(i)?' selected':'')+'>Đề '+(i+1)+'</option>';return o}
 function examHome(){
-  var l=S.lvl,h='<section class="paper"><h1>'+VNUM[l]+' · Đề thi thử</h1><p class="lead">Đề gồm Nghe hiểu, Đọc hiểu, Viết và Nói, theo số câu và thời gian của đề chuẩn 3.0. Chấm tự động. Sau khi nộp bài có đáp án, pinyin, nghĩa tiếng Việt và giải thích.</p><div class="row" style="margin:14px 0"><label class="opt-line"><input type="checkbox" id="timed" checked> Bấm giờ và nghe tối đa 2 lần mỗi câu</label>'+txCheck()+'<label class="opt-line" title="Ngẫu nhiên: không trùng đề với 5 lượt thi gần nhất">Đề <select id="setsel">'+setOptions(l)+'</select></label></div><div class="grid">';
+  var l=S.lvl,h='<section class="paper"><h1>'+VNUM[l]+' · Đề thi thử</h1><p class="lead">Đề gồm Nghe hiểu, Đọc hiểu, Viết và Nói, theo số câu và thời gian của đề chuẩn 3.0. Chấm tự động. Sau khi nộp bài có đáp án, pinyin, nghĩa tiếng Việt và giải thích.</p><div class="row" style="margin:14px 0"><label class="opt-line"><input type="checkbox" id="timed" checked> Bấm giờ và nghe tối đa 2 lần mỗi câu</label><label class="opt-line" title="Ngẫu nhiên: không trùng đề với 5 lượt thi gần nhất">Đề <select id="setsel">'+setOptions(l)+'</select></label></div><div class="grid">';
   ORDER.forEach(function(k){
     var M=META[l][0][k];
     h+='<article class="card"><h3>'+SEC[k][0]+' <span class="zh">'+SEC[k][1]+'</span></h3><p class="meta">Đề thật: '+REAL[l][k]+'<br>Đề này: '+M.count+' câu · '+MIN[l][k]+' phút</p><ul>'+M.parts.map(function(p){return'<li>'+esc(p.t)+': '+esc(p.d)+'</li>'}).join('')+'</ul><button class="btn" data-start="'+k+'">Làm phần này</button></article>';
@@ -494,7 +497,7 @@ function examHome(){
 }
 function runView(){
   var l=E.lvl,h='';
-  h+='<div class="bar"><div><b>'+VNUM[l]+' · Đề '+(E.si+1)+' · '+(E.scope==='ALL'?'Toàn bộ đề':SEC[E.scope][0])+'</b><br><span class="meta" id="prog"></span>'+(!E.submitted&&(E.secs.indexOf('L')>=0||E.secs.indexOf('S')>=0)?'<br>'+txCheck():'')+'</div>';
+  h+='<div class="bar"><div><b>'+VNUM[l]+' · Đề '+(E.si+1)+' · '+(E.scope==='ALL'?'Toàn bộ đề':SEC[E.scope][0])+'</b><br><span class="meta" id="prog"></span>'+'</div>';
   if(!E.submitted){h+=(E.timed?'<div class="timer" id="timer">'+fmt(Math.max(0,Math.round((E.end-Date.now())/1000)))+'</div>':'')+'<div class="row"><button class="btn ghost" data-leave="1">Thoát</button><button class="btn" data-submit="1">Nộp bài</button></div>'}
   else h+='<div class="row"><button class="btn ghost" data-leave="1">'+(E.review?'Về lịch sử':'Về trang chính')+'</button>'+(E.review?'':'<button class="btn ghost" data-retry="1">Làm lại đề này</button><button class="btn acc" data-another="1">Đề khác</button>')+'</div>';
   h+='</div>';
@@ -750,14 +753,6 @@ document.addEventListener('keydown',function(e){
   if(e.target&&e.target.id==='chin'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();chSend(e.target.value)}
 });
 
-document.addEventListener('change',function(e){
-  if(!(e.target&&e.target.dataset&&e.target.dataset.showtx))return;
-  SHOWTX=e.target.checked;lsSet('hsk-showtx',SHOWTX?'1':'0');
-  var all=document.querySelectorAll('[data-showtx]');for(var i=0;i<all.length;i++)all[i].checked=SHOWTX;
-  if(S.view==='run'&&E&&!E.submitted){
-    E.secs.forEach(function(k){secItems(E.lvl,k,E.si).forEach(function(it){if(it.say&&(it.t==='mc'||it.kind==='repeat'||it.kind==='answer')){var el=document.getElementById('it-'+it.id);if(el&&!el.querySelector('textarea:focus,input:focus'))refresh(it.id)}})});
-  }
-});
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset,p;
@@ -783,6 +778,7 @@ document.addEventListener('click',function(e){
   else if(d.mark){p=d.mark.split(':');E.mark[p[0]]=p[1]==='1';refresh(p[0]);$('#sum').innerHTML=summaryHTML();if(E.rec){var r=buildRecord();r.id=E.rec.id;r.ts=E.rec.ts;r.dur=E.rec.dur;saveRecord(r)}}
   else if(d.play){var it=ITEMS[d.play];E.plays[it.id]=(E.plays[it.id]||0)+1;speak(it.say,function(){refresh(it.id)});refresh(it.id)}
   else if(d.goto){gotoSec(d.goto)}
+  else if(d.tx){E.tx=E.tx||{};E.tx[d.tx]=!E.tx[d.tx];refresh(d.tx)}
   else if(d.vtab){S.vtab=d.vtab;render()}
   else if(d.vmode){S.vmode=d.vmode;S.deck=null;render()}
   else if(d.flip){S.deck.flip=!S.deck.flip;render()}
