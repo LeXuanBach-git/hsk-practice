@@ -197,6 +197,8 @@ button.sbox:hover{background:var(--btn-hover)}
 .res.ok{color:var(--good)}.res.ok b{background:var(--good);color:var(--paper)}
 .res.no{color:var(--stamp)}.res.no b{background:var(--stamp);color:var(--paper)}
 .q{scroll-margin-top:96px}
+.txbox{margin:8px 0 12px;padding:8px 12px;border:1px dashed var(--line);border-radius:6px;background:var(--soft)}
+.txbox .zl{margin:2px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <div class="wrap" id="app"></div>
@@ -352,6 +354,7 @@ function itemHTML(it){
   if(it.say&&(it.t==='mc'||it.kind==='repeat'||it.kind==='answer'))h+=playBtn(it);
   if(rev){var ok=isOk(it);h+='<span class="'+(ok?'ok':'no')+'">'+(ok?'Đúng':'Chưa đúng')+'</span>'}
   h+='</div>';
+  if(!rev&&SHOWTX&&it.say&&(it.t==='mc'||it.kind==='repeat'||it.kind==='answer'))h+=txBox(it);
   if(it.t==='mc'){
     if(it.q)h+='<p class="stem">'+esc(it.q)+'</p>'+(rev&&it.q?'<div class="py" style="margin:-6px 0 10px">'+esc(py(it.q))+'</div>':'');
     h+='<div class="opts'+(it.tf?' two':'')+'">';
@@ -396,6 +399,9 @@ function updateProg(){
   var b=$('#pbar');if(b)b.style.width=(all.length?d/all.length*100:0)+'%';
 }
 var PASS={w:180,s:60};
+var SHOWTX=lsGet('hsk-showtx')==='1';
+function txCheck(){return'<label class="opt-line" title="Hiện chữ Hán và pinyin của đoạn nghe/câu hỏi ngay khi làm bài"><input type="checkbox" data-showtx="1"'+(SHOWTX?' checked':'')+'> Hiển thị văn bản nghe</label>'}
+function txBox(it){return'<div class="txbox"><span class="lab">Văn bản nghe</span>'+zblock(it.say)+'</div>'}
 function resTag(ok){return ok?'<span class="res ok"><b aria-hidden="true">✓</b> Đạt</span>':'<span class="res no"><b aria-hidden="true">✗</b> Không đạt</span>'}
 function summaryHTML(){
   var rec=buildRecord(),by={},r1='',r2='';
@@ -476,7 +482,7 @@ function header(){
 }
 function setOptions(l){var o='<option value="rand"'+(S.setChoice==='rand'||S.setChoice===undefined?' selected':'')+'>Ngẫu nhiên</option>';for(var i=0;i<META[l].length;i++)o+='<option value="'+i+'"'+(String(S.setChoice)===String(i)?' selected':'')+'>Đề '+(i+1)+'</option>';return o}
 function examHome(){
-  var l=S.lvl,h='<section class="paper"><h1>'+VNUM[l]+' · Đề thi thử</h1><p class="lead">Đề gồm Nghe hiểu, Đọc hiểu, Viết và Nói, theo số câu và thời gian của đề chuẩn 3.0. Chấm tự động. Sau khi nộp bài có đáp án, pinyin, nghĩa tiếng Việt và giải thích.</p><div class="row" style="margin:14px 0"><label class="opt-line"><input type="checkbox" id="timed" checked> Bấm giờ và nghe tối đa 2 lần mỗi câu</label><label class="opt-line" title="Ngẫu nhiên: không trùng đề với 5 lượt thi gần nhất">Đề <select id="setsel">'+setOptions(l)+'</select></label></div><div class="grid">';
+  var l=S.lvl,h='<section class="paper"><h1>'+VNUM[l]+' · Đề thi thử</h1><p class="lead">Đề gồm Nghe hiểu, Đọc hiểu, Viết và Nói, theo số câu và thời gian của đề chuẩn 3.0. Chấm tự động. Sau khi nộp bài có đáp án, pinyin, nghĩa tiếng Việt và giải thích.</p><div class="row" style="margin:14px 0"><label class="opt-line"><input type="checkbox" id="timed" checked> Bấm giờ và nghe tối đa 2 lần mỗi câu</label>'+txCheck()+'<label class="opt-line" title="Ngẫu nhiên: không trùng đề với 5 lượt thi gần nhất">Đề <select id="setsel">'+setOptions(l)+'</select></label></div><div class="grid">';
   ORDER.forEach(function(k){
     var M=META[l][0][k];
     h+='<article class="card"><h3>'+SEC[k][0]+' <span class="zh">'+SEC[k][1]+'</span></h3><p class="meta">Đề thật: '+REAL[l][k]+'<br>Đề này: '+M.count+' câu · '+MIN[l][k]+' phút</p><ul>'+M.parts.map(function(p){return'<li>'+esc(p.t)+': '+esc(p.d)+'</li>'}).join('')+'</ul><button class="btn" data-start="'+k+'">Làm phần này</button></article>';
@@ -488,7 +494,7 @@ function examHome(){
 }
 function runView(){
   var l=E.lvl,h='';
-  h+='<div class="bar"><div><b>'+VNUM[l]+' · Đề '+(E.si+1)+' · '+(E.scope==='ALL'?'Toàn bộ đề':SEC[E.scope][0])+'</b><br><span class="meta" id="prog"></span></div>';
+  h+='<div class="bar"><div><b>'+VNUM[l]+' · Đề '+(E.si+1)+' · '+(E.scope==='ALL'?'Toàn bộ đề':SEC[E.scope][0])+'</b><br><span class="meta" id="prog"></span>'+(!E.submitted&&(E.secs.indexOf('L')>=0||E.secs.indexOf('S')>=0)?'<br>'+txCheck():'')+'</div>';
   if(!E.submitted){h+=(E.timed?'<div class="timer" id="timer">'+fmt(Math.max(0,Math.round((E.end-Date.now())/1000)))+'</div>':'')+'<div class="row"><button class="btn ghost" data-leave="1">Thoát</button><button class="btn" data-submit="1">Nộp bài</button></div>'}
   else h+='<div class="row"><button class="btn ghost" data-leave="1">'+(E.review?'Về lịch sử':'Về trang chính')+'</button>'+(E.review?'':'<button class="btn ghost" data-retry="1">Làm lại đề này</button><button class="btn acc" data-another="1">Đề khác</button>')+'</div>';
   h+='</div>';
@@ -744,6 +750,14 @@ document.addEventListener('keydown',function(e){
   if(e.target&&e.target.id==='chin'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();chSend(e.target.value)}
 });
 
+document.addEventListener('change',function(e){
+  if(!(e.target&&e.target.dataset&&e.target.dataset.showtx))return;
+  SHOWTX=e.target.checked;lsSet('hsk-showtx',SHOWTX?'1':'0');
+  var all=document.querySelectorAll('[data-showtx]');for(var i=0;i<all.length;i++)all[i].checked=SHOWTX;
+  if(S.view==='run'&&E&&!E.submitted){
+    E.secs.forEach(function(k){secItems(E.lvl,k,E.si).forEach(function(it){if(it.say&&(it.t==='mc'||it.kind==='repeat'||it.kind==='answer')){var el=document.getElementById('it-'+it.id);if(el&&!el.querySelector('textarea:focus,input:focus'))refresh(it.id)}})});
+  }
+});
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
   var t=e.target.closest('button');if(!t)return;var d=t.dataset,p;
